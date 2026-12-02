@@ -185,7 +185,11 @@
         <nav class="relative max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto">
             <button type="button" id="tab-btn-absen" onclick="switchMainTab('absen')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-400 text-islamic-dark shadow-sm whitespace-nowrap transition cursor-pointer">
                 <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>Form Presensi &amp; Izin</span>
+                <span>Presensi Masuk &amp; Pulang</span>
+            </button>
+            <button type="button" id="tab-btn-izin" onclick="switchMainTab('izin')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-900/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-600/40 whitespace-nowrap transition cursor-pointer">
+                <i data-lucide="file-badge" class="w-4 h-4 text-amber-300"></i>
+                <span>Pengajuan Izin / Sakit / DL</span>
             </button>
             <button type="button" id="tab-btn-riwayat" onclick="switchMainTab('riwayat')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-900/70 text-emerald-100 hover:bg-emerald-800 border border-emerald-600/40 whitespace-nowrap transition cursor-pointer">
                 <i data-lucide="clipboard-list" class="w-4 h-4"></i>
@@ -418,10 +422,85 @@
                                 <span id="btn-absen-pulang-text">ABSEN PULANG</span>
                             </button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                        <button type="button" id="btn-open-leave" onclick="openLeaveModal()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed text-indigo-900 border border-indigo-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-                            <i data-lucide="file-badge" class="w-4 h-4 text-indigo-700"></i>
-                            <span>Ajukan Izin / Sakit / Dinas Luar (DL)</span>
+        <!-- VIEW KHUSUS TERPISAH: FORM PENGAJUAN IZIN / SAKIT / DINAS LUAR (DL) -->
+        <section id="view-izin" class="hidden space-y-5">
+            <div class="max-w-3xl mx-auto islamic-card rounded-3xl overflow-hidden border-2 border-indigo-200">
+                <div class="p-4 sm:p-5 bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-800 text-white flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="file-badge" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-indigo-950">Formulir Terpisah</span>
+                            <h2 class="text-sm sm:text-base font-extrabold mt-0.5">Pengajuan Izin, Sakit &amp; Dinas Luar (DL)</h2>
+                            <p class="text-[11px] text-indigo-200">Khusus bagi Guru &amp; Karyawan yang berhalangan hadir atau menjalankan tugas luar sekolah</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-6 space-y-4">
+                    <!-- Langkah 1: Pilih Unit & Nama Pegawai -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">1. Pilih Unit Lembaga</label>
+                            <select id="izin-unit-select" onchange="renderIzinPersonOptions()" class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-800 focus:border-indigo-600 focus:outline-none">
+                                <option value="TK KARTIKA BHAKTI 01">TK KARTIKA BHAKTI 01</option>
+                                <option value="TK KARTIKA BHAKTI 02">TK KARTIKA BHAKTI 02</option>
+                                <option value="SDIT KARTIKA BHAKTI">SDIT KARTIKA BHAKTI</option>
+                                <option value="PKBM KARTIKA BHAKTI">PKBM KARTIKA BHAKTI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">2. Pilih Nama Guru / Karyawan</label>
+                            <select id="izin-person-select" onchange="onIzinPersonChange()" class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-800 focus:border-indigo-600 focus:outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div id="izin-today-status-box" class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs font-semibold text-indigo-950">
+                        Silakan pilih nama pegawai untuk memeriksa status presensi hari ini.
+                    </div>
+
+                    <!-- Langkah 2: Jenis Pengajuan -->
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">3. Jenis Pengajuan Ketidakhadiran / Tugas</label>
+                        <select id="leave-type-select" class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:border-indigo-600 focus:outline-none">
+                            <option value="IZIN">Izin Keperluan Keluarga / Pribadi</option>
+                            <option value="SAKIT">Sakit (Dengan / Tanpa Surat Dokter)</option>
+                            <option value="DINAS_LUAR">Dinas Luar (DL) / Rapat / Diklat / Tugas Khusus</option>
+                        </select>
+                    </div>
+
+                    <!-- Langkah 3: Alasan Lengkap -->
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">4. Alasan / Keterangan Lengkap <span class="text-rose-600">*</span></label>
+                        <textarea id="leave-reason-input" rows="3" placeholder="Tuliskan alasan izin, sakit, atau nama kegiatan / nomor surat tugas dinas luar..." class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-indigo-600 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Langkah 4: Upload Bukti Surat -->
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-700 mb-1">5. Unggah Foto Surat Keterangan / Surat Tugas (Opsional)</label>
+                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-dashed border-indigo-300">
+                            <img id="leave-photo-preview" src="" alt="Preview Dokumen" class="hidden w-20 h-20 rounded-xl object-cover border border-indigo-300 bg-white shrink-0">
+                            <label class="flex-1 py-3 px-4 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 text-xs font-bold text-center cursor-pointer transition flex items-center justify-center gap-2">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Pilih / Ambil Foto Surat Keterangan</span>
+                                <input type="file" id="leave-photo-input" accept="image/*" onchange="handleLeavePhotoUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                        <button type="button" onclick="switchMainTab('absen')" class="py-3 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                            Kembali ke Presensi Masuk/Pulang
+                        </button>
+                        <button type="button" id="btn-submit-leave" onclick="submitLeaveRequest()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-900 to-indigo-700 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-900/20 flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
+                            <span>Kirim Pengajuan Izin / Sakit / DL</span>
                         </button>
                     </div>
                 </div>
@@ -579,8 +658,8 @@
                                     <th class="p-3 font-bold">Waktu &amp; Jenis</th>
                                     <th class="p-3 font-bold">Nama &amp; Unit</th>
                                     <th class="p-3 font-bold">Status Kehadiran</th>
-                                    <th class="p-3 font-bold">Koordinat &amp; Jarak</th>
-                                    <th class="p-3 font-bold text-center">Aksi Admin</th>
+                                    <th class="p-3 font-bold">Lokasi GPS</th>
+                                    <th class="p-3 font-bold text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-records-tbody" class="divide-y divide-slate-200"></tbody>
@@ -588,17 +667,14 @@
                     </div>
                 </div>
 
-                <!-- SUB-TAB ADMIN 2: MONITORING BELUM ABSEN HARI INI -->
+                <!-- SUB-TAB ADMIN 2: BELUM ABSEN HARI INI -->
                 <div id="admin-sub-belum" class="hidden islamic-card rounded-2xl p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="user-x" class="w-4 h-4 text-rose-600"></i>
-                                Monitoring Guru &amp; Karyawan yang Belum Absen / Izin Hari Ini
-                            </h3>
-                            <p class="text-[11px] text-slate-500">Daftar pegawai yang belum melakukan Absen Masuk maupun pengajuan Izin pada hari ini</p>
+                            <h3 class="text-sm font-extrabold text-slate-800">Daftar Guru &amp; Karyawan Belum Absen Hari Ini</h3>
+                            <p class="text-[11px] text-slate-500">Pegawai yang belum melakukan Absen Masuk maupun mengajukan Izin hari ini</p>
                         </div>
-                        <select id="admin-belum-unit-filter" onchange="renderAdminBelumAbsen()" class="text-xs rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700">
+                        <select id="admin-belum-unit-filter" onchange="renderAdminBelumAbsen()" class="text-xs rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold">
                             <option value="ALL">Semua Unit Lembaga</option>
                             <option value="TK KARTIKA BHAKTI 01">TK KARTIKA BHAKTI 01</option>
                             <option value="TK KARTIKA BHAKTI 02">TK KARTIKA BHAKTI 02</option>
@@ -609,28 +685,63 @@
                     <div id="admin-belum-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
 
-                <!-- SUB-TAB ADMIN 3: REKAPITULASI BULANAN PER PEGAWAI -->
+                <!-- SUB-TAB ADMIN 3: REKAP BULANAN -->
                 <div id="admin-sub-bulanan" class="hidden islamic-card rounded-2xl overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-slate-800">Rekapitulasi Kehadiran Bulanan per Pegawai</h3>
-                            <p class="text-[11px] text-slate-500">Akumulasi kehadiran bulanan untuk keperluan laporan yayasan &amp; perhitungan tunjangan</p>
+                    <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col gap-3">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-800">Rekapitulasi Kehadiran Bulanan per Pegawai</h3>
+                                <p id="monthly-period-caption" class="text-[11px] font-bold text-islamic-emerald mt-0.5">Periode Rekap: Memuat bulan...</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="month" id="admin-monthly-month" onchange="renderMonthlySummary()" class="text-xs rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700">
+                                <select id="admin-monthly-unit" onchange="renderMonthlySummary()" class="text-xs rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700">
+                                    <option value="ALL">Tampilkan Semua Unit</option>
+                                    <option value="TK_ALL">Gabungan TK (TK 01 &amp; TK 02)</option>
+                                    <option value="TK KARTIKA BHAKTI 01">TK KARTIKA BHAKTI 01</option>
+                                    <option value="TK KARTIKA BHAKTI 02">TK KARTIKA BHAKTI 02</option>
+                                    <option value="SDIT KARTIKA BHAKTI">SDIT KARTIKA BHAKTI</option>
+                                    <option value="PKBM KARTIKA BHAKTI">PKBM KARTIKA BHAKTI</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <input type="month" id="admin-monthly-month" onchange="renderMonthlySummary()" class="text-xs rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700">
-                            <select id="admin-monthly-unit" onchange="renderMonthlySummary()" class="text-xs rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700">
-                                <option value="ALL">Semua Unit</option>
-                                <option value="TK KARTIKA BHAKTI 01">TK KARTIKA BHAKTI 01</option>
-                                <option value="TK KARTIKA BHAKTI 02">TK KARTIKA BHAKTI 02</option>
-                                <option value="SDIT KARTIKA BHAKTI">SDIT KARTIKA BHAKTI</option>
-                                <option value="PKBM KARTIKA BHAKTI">PKBM KARTIKA BHAKTI</option>
-                            </select>
-                            <button type="button" onclick="exportMonthlyExcel()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel Bulanan
-                            </button>
-                            <button type="button" onclick="exportMonthlyPDF()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF Bulanan
-                            </button>
+
+                        <!-- TOMBOL DOWNLOAD REKAP BULANAN TERPISAH PER LEMBAGA & SEMUA -->
+                        <div class="p-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 space-y-2">
+                            <div class="text-[11px] font-extrabold text-islamic-dark flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-islamic-emerald"></i>
+                                <span>Unduh Rekap Bulanan Terpisah per Lembaga &amp; Rekap Semua (Excel / PDF Resmi):</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                                <div class="p-2 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-1.5">
+                                    <span class="font-extrabold text-slate-800">Khusus TK (01 &amp; 02)</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="exportMonthlyByScope('TK_ALL', 'excel')" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">Excel</button>
+                                        <button type="button" onclick="exportMonthlyByScope('TK_ALL', 'pdf')" class="px-2 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer">PDF</button>
+                                    </div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-1.5">
+                                    <span class="font-extrabold text-slate-800">Khusus SDIT</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="exportMonthlyByScope('SDIT KARTIKA BHAKTI', 'excel')" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">Excel</button>
+                                        <button type="button" onclick="exportMonthlyByScope('SDIT KARTIKA BHAKTI', 'pdf')" class="px-2 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer">PDF</button>
+                                    </div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-1.5">
+                                    <span class="font-extrabold text-slate-800">Khusus PKBM</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="exportMonthlyByScope('PKBM KARTIKA BHAKTI', 'excel')" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">Excel</button>
+                                        <button type="button" onclick="exportMonthlyByScope('PKBM KARTIKA BHAKTI', 'pdf')" class="px-2 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer">PDF</button>
+                                    </div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-1.5">
+                                    <span class="font-extrabold text-amber-950">Rekap Semua Unit</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="exportMonthlyByScope('ALL', 'excel')" class="px-2 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer">Excel</button>
+                                        <button type="button" onclick="exportMonthlyByScope('ALL', 'pdf')" class="px-2 py-1 rounded-lg bg-rose-800 hover:bg-rose-900 text-white font-bold cursor-pointer">PDF</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -645,7 +756,7 @@
                                     <th class="p-3 font-bold text-center">Toleransi</th>
                                     <th class="p-3 font-bold text-center">Terlambat</th>
                                     <th class="p-3 font-bold text-center">Izin/Sakit/DL</th>
-                                    <th class="p-3 font-bold text-center">Pulang</th>
+                                    <th class="p-3 font-bold">Rincian Tanggal Kehadiran / Izin</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-monthly-tbody" class="divide-y divide-slate-200"></tbody>
@@ -800,10 +911,10 @@
                             </div>
 
                             <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                                <label class="block text-[11px] font-extrabold text-islamic-dark">Pejabat Penandatangan Laporan PDF Resmi</label>
+                                <label class="block text-[11px] font-extrabold text-islamic-dark">Ketua Yayasan / Pejabat Penandatangan Laporan PDF</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <input type="text" id="cfg-signer-title" placeholder="Jabatan (Misal: Ketua Yayasan)" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                                    <input type="text" id="cfg-signer-name" placeholder="Nama Lengkap & Gelar" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                                    <input type="text" id="cfg-signer-title" placeholder="Jabatan (Misal: Ketua Yayasan Pendidikan Kartika Bhakti Brebes)" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                                    <input type="text" id="cfg-signer-name" placeholder="Nama Ketua Yayasan & Gelar" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold">
                                 </div>
                             </div>
 
@@ -883,92 +994,39 @@
         </section>
     </main>
 
-    <!-- MODAL PENGAJUAN IZIN / SAKIT / DINAS LUAR -->
-    <div id="leave-modal" onclick="if(event.target===this) closeLeaveModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-indigo-200">
-            <div class="p-3.5 bg-indigo-900 text-white flex items-center justify-between">
-                <span class="text-xs font-extrabold flex items-center gap-1.5">
-                    <i data-lucide="file-badge" class="w-4 h-4 text-amber-300"></i>
-                    Form Pengajuan Izin / Sakit / Dinas Luar
-                </span>
-                <button type="button" onclick="closeLeaveModal()" class="p-1 rounded-lg hover:bg-white/10 cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="p-4 space-y-3.5">
-                <div id="leave-person-summary" class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-950">
-                    Pegawai: -
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Pengajuan</label>
-                    <select id="leave-type-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-800">
-                        <option value="IZIN">Izin Keperluan Keluarga / Pribadi</option>
-                        <option value="SAKIT">Sakit (Dengan / Tanpa Surat Dokter)</option>
-                        <option value="DINAS_LUAR">Dinas Luar / Tugas Rapat / Diklat</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alasan / Keterangan Lengkap <span class="text-rose-600">*</span></label>
-                    <textarea id="leave-reason-input" rows="2" placeholder="Contoh: Rapat KKG di Dinas Pendidikan Brebes / Demam sejak semalam..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-indigo-600 focus:outline-none"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Unggah Foto Surat Keterangan / Surat Tugas (Opsional)</label>
-                    <div class="flex items-center gap-3">
-                        <img id="leave-photo-preview" src="" alt="Preview Surat" class="hidden w-16 h-16 rounded-xl object-cover border border-indigo-300 shrink-0">
-                        <label class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold text-center cursor-pointer flex items-center justify-center gap-1.5">
-                            <i data-lucide="upload" class="w-4 h-4"></i>
-                            <span>Pilih Foto Dokumen / Surat</span>
-                            <input type="file" id="leave-photo-input" accept="image/*" onchange="handleLeavePhotoUpload(event)" class="hidden">
-                        </label>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="closeLeaveModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
-                    <button type="button" id="btn-submit-leave" onclick="submitLeaveRequest()" class="py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim Pengajuan
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL PERBESAR FOTO BUKTI ABSENSI -->
     <div id="photo-modal" onclick="if(event.target===this) closePhotoModal()" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-emerald-300">
-            <div class="p-3.5 bg-islamic-dark text-white flex items-center justify-between">
-                <span id="photo-modal-title" class="text-xs font-bold">Bukti Foto Presensi</span>
+            <div class="p-3 bg-islamic-dark text-white flex items-center justify-between">
+                <span id="photo-modal-title" class="text-xs font-bold truncate pr-2">Bukti Foto Kehadiran</span>
                 <button type="button" onclick="closePhotoModal()" class="p-1 rounded-lg hover:bg-white/10 cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-3 bg-slate-900 flex items-center justify-center">
-                <img id="photo-modal-img" src="" alt="Bukti Presensi" class="max-h-[70vh] w-auto rounded-xl object-contain">
+            <div class="bg-slate-950 flex items-center justify-center max-h-[75vh] overflow-hidden">
+                <img id="photo-modal-img" src="" alt="Bukti Kehadiran" class="max-h-[75vh] w-auto object-contain">
             </div>
         </div>
     </div>
 
-    <!-- MODAL EDIT FOTO & NAMA ABSENSI OLEH ADMIN -->
+    <!-- MODAL EDIT DAFTAR HADIR OLEH ADMIN -->
     <div id="edit-att-modal" onclick="if(event.target===this) closeEditAttendanceModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-emerald-300">
-            <div class="p-3.5 bg-islamic-dark text-white flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-emerald-300 max-h-[92vh] flex flex-col">
+            <div class="p-3.5 bg-islamic-dark text-white flex items-center justify-between shrink-0">
                 <span class="text-xs font-extrabold flex items-center gap-1.5">
-                    <i data-lucide="image-up" class="w-4 h-4 text-amber-300"></i>
-                    Edit Foto &amp; Koreksi Data Absensi (Admin)
+                    <i data-lucide="file-edit" class="w-4 h-4 text-amber-300"></i>
+                    Edit Daftar Hadir &amp; Bukti Absensi (Admin)
                 </span>
                 <button type="button" onclick="closeEditAttendanceModal()" class="p-1 rounded-lg hover:bg-white/10 cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-4 space-y-3.5">
+            <div class="p-4 space-y-3 overflow-y-auto custom-scrollbar">
                 <input type="hidden" id="edit-att-id" value="">
 
                 <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <img id="edit-att-photo-preview" src="" alt="Preview Foto Absensi" class="w-20 h-20 rounded-xl object-cover border border-emerald-300 bg-slate-200 shrink-0">
-                    <div class="space-y-1.5 flex-1">
+                    <img id="edit-att-photo-preview" src="" alt="Preview Foto Absensi" class="w-16 h-16 rounded-xl object-cover border border-emerald-300 bg-slate-200 shrink-0">
+                    <div class="space-y-1 flex-1">
                         <div id="edit-att-meta" class="text-[11px] font-bold text-slate-700">Detail waktu absen</div>
                         <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-bold cursor-pointer transition">
                             <i data-lucide="camera" class="w-3.5 h-3.5"></i>
@@ -979,13 +1037,47 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Pemilik Absensi (Koreksi jika salah pilih nama)</label>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Pegawai &amp; Unit Lembaga</label>
                     <select id="edit-att-person-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal Presensi</label>
+                        <input type="date" id="edit-att-date" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Jam Presensi (WIB)</label>
+                        <input type="time" step="1" id="edit-att-time" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Presensi</label>
+                        <select id="edit-att-type" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="MASUK">MASUK</option>
+                            <option value="PULANG">PULANG</option>
+                            <option value="IZIN">IZIN / SAKIT / DL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Status Kehadiran</label>
+                        <select id="edit-att-status" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="TEPAT_WAKTU">Tepat Waktu</option>
+                            <option value="TOLERANSI">Dalam Toleransi</option>
+                            <option value="TERLAMBAT">Terlambat</option>
+                            <option value="IZIN">Izin</option>
+                            <option value="SAKIT">Sakit</option>
+                            <option value="DINAS_LUAR">Dinas Luar (DL)</option>
+                            <option value="PULANG">Absen Pulang</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Catatan / Keterangan Admin</label>
-                    <input type="text" id="edit-att-catatan" placeholder="Contoh: Dikoreksi Admin karena salah pilih nama" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                    <input type="text" id="edit-att-catatan" placeholder="Contoh: Dikoreksi Admin / Izin Rapat Dinas" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -1396,7 +1488,7 @@ function deleteRowById(sheet, id) {
             strictRadius: false,
             strictDevice: true,
             signerTitle: 'Ketua Yayasan Pendidikan Kartika Bhakti Brebes',
-            signerName: 'H. Ahmad Syafi\'i, M.Pd.',
+            signerName: 'WARTO PURNA WIRA NEGARA, SE., S.Pd., M.Pd',
             adminPassHash: '',
             logoDataUrl: DEFAULT_YAYASAN_LOGO_PATH,
             gsheetUrl: DEFAULT_GSHEET_WEBAPP_URL,
@@ -1499,6 +1591,9 @@ function deleteRowById(sheet, id) {
         if (settings.adminPin) {
             delete settings.adminPin;
             safeSaveLocal('ypkb_settings', settings);
+        }
+        if (!settings.signerName || settings.signerName === "H. Ahmad Syafi'i, M.Pd.") {
+            settings.signerName = 'WARTO PURNA WIRA NEGARA, SE., S.Pd., M.Pd';
         }
         if (!settings.unitCoords) settings.unitCoords = DEFAULT_SETTINGS.unitCoords;
         settings.principals = normalizePrincipals(settings.principals);
@@ -2179,7 +2274,7 @@ function deleteRowById(sheet, id) {
         }
 
         window.switchMainTab = function (tab) {
-            ['absen', 'riwayat', 'admin'].forEach(t => {
+            ['absen', 'izin', 'riwayat', 'admin'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (view) view.classList.toggle('hidden', t !== tab);
@@ -2192,6 +2287,9 @@ function deleteRowById(sheet, id) {
                 }
             });
 
+            if (tab === 'izin') {
+                initSeparateIzinView();
+            }
             if (tab === 'riwayat') {
                 renderPublicHistory();
                 if (getGSheetUrl()) fetchAllFromGoogleSheet(true);
@@ -2398,7 +2496,6 @@ function deleteRowById(sheet, id) {
             const btnMasukText = document.getElementById('btn-absen-masuk-text');
             const btnPulang = document.getElementById('btn-absen-pulang');
             const btnPulangText = document.getElementById('btn-absen-pulang-text');
-            const btnLeave = document.getElementById('btn-open-leave');
             const banner = document.getElementById('already-attended-banner');
             const bannerText = document.getElementById('already-attended-text');
 
@@ -2413,7 +2510,6 @@ function deleteRowById(sheet, id) {
                     btnPulang.className = 'py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:brightness-110 disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-900/20 flex items-center justify-center gap-2 transition cursor-pointer';
                 }
                 if (btnPulangText) btnPulangText.textContent = 'ABSEN PULANG';
-                if (btnLeave) btnLeave.disabled = false;
                 if (banner) banner.classList.add('hidden');
                 return;
             }
@@ -2458,10 +2554,6 @@ function deleteRowById(sheet, id) {
                     btnPulang.className = 'py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:brightness-110 disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-900/20 flex items-center justify-center gap-2 transition cursor-pointer';
                     btnPulangText.textContent = 'ABSEN PULANG';
                 }
-            }
-
-            if (btnLeave) {
-                btnLeave.disabled = Boolean(masuk || izin);
             }
 
             if (banner && bannerText) {
@@ -2926,30 +3018,287 @@ function deleteRowById(sheet, id) {
         };
 
         // =====================================================================
-        // FITUR BARU: PENGAJUAN IZIN / SAKIT / DINAS LUAR
+        // REKAPITULASI BULANAN PER PEGAWAI (DENGAN KETERANGAN BULAN & TANGGAL)
         // =====================================================================
-        window.openLeaveModal = function () {
-            if (!selectedPerson) {
-                showToast('Silakan pilih nama Anda terlebih dahulu sebelum mengajukan izin.', 'warning');
+        function formatMonthTitleIndo(monthStr) {
+            if (!monthStr || !monthStr.includes('-')) return monthStr;
+            const [y, m] = monthStr.split('-').map(Number);
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            return `${monthNames[(m - 1) % 12]} ${y}`;
+        }
+
+        function getScopeLabelAndFileName(unitScope) {
+            if (unitScope === 'TK_ALL') {
+                return { label: 'UNIT TK (TK KARTIKA BHAKTI 01 & 02)', fileTag: 'Khusus_TK' };
+            }
+            if (unitScope === 'SDIT KARTIKA BHAKTI') {
+                return { label: 'UNIT SDIT KARTIKA BHAKTI', fileTag: 'Khusus_SDIT' };
+            }
+            if (unitScope === 'PKBM KARTIKA BHAKTI') {
+                return { label: 'UNIT PKBM KARTIKA BHAKTI', fileTag: 'Khusus_PKBM' };
+            }
+            if (unitScope === 'TK KARTIKA BHAKTI 01') {
+                return { label: 'TK KARTIKA BHAKTI 01', fileTag: 'TK_01' };
+            }
+            if (unitScope === 'TK KARTIKA BHAKTI 02') {
+                return { label: 'TK KARTIKA BHAKTI 02', fileTag: 'TK_02' };
+            }
+            return { label: 'SEMUA UNIT YAYASAN (TK, SDIT & PKBM)', fileTag: 'Semua_Unit' };
+        }
+
+        function filterMemberByScope(unit, scope) {
+            if (scope === 'ALL') return true;
+            if (scope === 'TK_ALL') {
+                return unit === 'TK KARTIKA BHAKTI 01' || unit === 'TK KARTIKA BHAKTI 02';
+            }
+            return unit === scope;
+        }
+
+        function buildMonthlySummaryRows(overrideUnitScope = null) {
+            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
+            const unitScope = overrideUnitScope || document.getElementById('admin-monthly-unit')?.value || 'ALL';
+
+            const filteredMembers = membersList
+                .filter(m => filterMemberByScope(m.unit, unitScope))
+                .sort((a, b) => a.unit.localeCompare(b.unit) || a.name.localeCompare(b.name));
+
+            const monthRecords = attendanceRecords.filter(r => {
+                const dISO = normalizeDateISO(r.dateISO, r.timestamp);
+                return dISO && dISO.startsWith(monthVal);
+            });
+
+            return filteredMembers.map((m, idx) => {
+                const myRecs = monthRecords.filter(r => String(r.personId) === String(m.id));
+                const masukRecs = myRecs.filter(r => r.type === 'MASUK');
+                const izinRecs = myRecs.filter(r => r.type === 'IZIN');
+                const pulangRecs = myRecs.filter(r => r.type === 'PULANG');
+
+                const tepatWaktu = masukRecs.filter(r => r.statusCode === 'TEPAT_WAKTU').length;
+                const toleransi = masukRecs.filter(r => r.statusCode === 'TOLERANSI').length;
+                const terlambat = masukRecs.filter(r => r.statusCode === 'TERLAMBAT').length;
+                const izin = izinRecs.length;
+                const pulang = pulangRecs.length;
+
+                // Rincian tanggal hadir & izin dalam 1 bulan (urut tanggal 01 - 31)
+                const dateMap = new Map();
+                masukRecs.forEach(r => {
+                    const dISO = normalizeDateISO(r.dateISO, r.timestamp);
+                    const tgl = dISO.slice(8, 10);
+                    const kode = r.statusCode === 'TERLAMBAT' ? 'T' : 'H';
+                    dateMap.set(tgl, `${tgl}(${kode})`);
+                });
+                izinRecs.forEach(r => {
+                    const dISO = normalizeDateISO(r.dateISO, r.timestamp);
+                    const tgl = dISO.slice(8, 10);
+                    const lbl = (r.statusLabel || '').toLowerCase();
+                    const kode = lbl.includes('sakit') ? 'S' : lbl.includes('dinas') ? 'DL' : 'I';
+                    if (!dateMap.has(tgl)) dateMap.set(tgl, `${tgl}(${kode})`);
+                });
+
+                const sortedDates = Array.from(dateMap.keys()).sort((a, b) => Number(a) - Number(b));
+                const tanggalDetailStr = sortedDates.length > 0
+                    ? sortedDates.map(k => dateMap.get(k)).join(', ')
+                    : 'Belum ada catatan tanggal';
+
+                return {
+                    no: idx + 1,
+                    id: m.id,
+                    name: m.name,
+                    nip: m.nip || '-',
+                    category: m.category,
+                    unit: m.unit,
+                    totalHadir: masukRecs.length,
+                    tepatWaktu,
+                    toleransi,
+                    terlambat,
+                    izin,
+                    pulang,
+                    tanggalDetail: tanggalDetailStr
+                };
+            });
+        }
+
+        window.renderMonthlySummary = function () {
+            const tbody = document.getElementById('admin-monthly-tbody');
+            const captionEl = document.getElementById('monthly-period-caption');
+            if (!tbody) return;
+
+            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
+            const unitScope = document.getElementById('admin-monthly-unit')?.value || 'ALL';
+            const scopeInfo = getScopeLabelAndFileName(unitScope);
+
+            if (captionEl) {
+                captionEl.textContent = `Periode Bulan: ${formatMonthTitleIndo(monthVal)} (${monthVal}) • Cakupan: ${scopeInfo.label} | Ket: H=Hadir, T=Terlambat, I=Izin, S=Sakit, DL=Dinas Luar`;
+            }
+
+            const rows = buildMonthlySummaryRows(unitScope);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">Belum ada data pegawai pada filter ini.</td></tr>`;
                 return;
             }
-            const { masuk, izin } = getTodayPersonRecords(selectedPerson.id);
-            if (masuk || izin) {
-                showToast('Anda sudah memiliki catatan kehadiran / izin pada hari ini.', 'warning');
-                return;
-            }
-            leavePhotoRawDataUrl = null;
-            document.getElementById('leave-person-summary').textContent = `${selectedPerson.name} • ${selectedPerson.unit}`;
-            document.getElementById('leave-reason-input').value = '';
-            document.getElementById('leave-photo-input').value = '';
-            document.getElementById('leave-photo-preview').classList.add('hidden');
-            document.getElementById('leave-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-emerald-50/40">
+                    <td class="p-3 font-bold text-slate-600">${r.no}</td>
+                    <td class="p-3">
+                        <div class="font-extrabold text-slate-800">${r.name}</div>
+                        <div class="text-[10px] text-slate-500">${r.category} • NIY: ${r.nip}</div>
+                    </td>
+                    <td class="p-3 font-semibold text-slate-700">${r.unit}</td>
+                    <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold">${r.totalHadir}</span></td>
+                    <td class="p-3 text-center font-bold text-emerald-700">${r.tepatWaktu}</td>
+                    <td class="p-3 text-center font-bold text-amber-700">${r.toleransi}</td>
+                    <td class="p-3 text-center font-bold text-rose-600">${r.terlambat}</td>
+                    <td class="p-3 text-center font-bold text-indigo-700">${r.izin}</td>
+                    <td class="p-3 text-[11px] font-mono text-slate-700 max-w-xs leading-relaxed">${r.tanggalDetail}</td>
+                </tr>
+            `).join('');
         };
 
-        window.closeLeaveModal = function () {
-            document.getElementById('leave-modal').classList.add('hidden');
-            leavePhotoRawDataUrl = null;
+        window.exportMonthlyByScope = function (unitScope, format) {
+            const rows = buildMonthlySummaryRows(unitScope);
+            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
+            const monthIndo = formatMonthTitleIndo(monthVal);
+            const scopeInfo = getScopeLabelAndFileName(unitScope);
+
+            if (rows.length === 0) {
+                showToast(`Tidak ada data pegawai pada ${scopeInfo.label}.`, 'warning');
+                return;
+            }
+
+            if (format === 'excel') {
+                const headerInfo = [
+                    ['YAYASAN PENDIDIKAN KARTIKA BHAKTI BREBES'],
+                    [`REKAPITULASI BULANAN PRESENSI GURU & KARYAWAN - ${scopeInfo.label}`],
+                    [`Periode Bulan: ${monthIndo} (${monthVal}) | Keterangan: H=Hadir, T=Terlambat, I=Izin, S=Sakit, DL=Dinas Luar`],
+                    []
+                ];
+                const tableHeader = [
+                    'No', 'Nama Pegawai', 'Kategori', 'NIY/NIP', 'Unit Lembaga',
+                    'Total Hadir (Hari)', 'Tepat Waktu', 'Dalam Toleransi', 'Terlambat',
+                    'Izin / Sakit / DL', 'Absen Pulang', `Rincian Tanggal Bulan ${monthIndo}`
+                ];
+                const tableBody = rows.map(r => [
+                    r.no, r.name, r.category, r.nip, r.unit,
+                    r.totalHadir, r.tepatWaktu, r.toleransi, r.terlambat,
+                    r.izin, r.pulang, r.tanggalDetail
+                ]);
+                const footerSign = [
+                    [],
+                    ['', '', '', '', '', '', '', '', 'Mengetahui,'],
+                    ['', '', '', '', '', '', '', '', settings.signerTitle || DEFAULT_SETTINGS.signerTitle],
+                    [],
+                    [],
+                    ['', '', '', '', '', '', '', '', settings.signerName || DEFAULT_SETTINGS.signerName]
+                ];
+
+                const ws = XLSX.utils.aoa_to_sheet([...headerInfo, tableHeader, ...tableBody, ...footerSign]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, scopeInfo.fileTag);
+                XLSX.writeFile(wb, `Rekap_Bulanan_${scopeInfo.fileTag}_${monthVal}.xlsx`);
+                showToast(`File Excel Rekap Bulan ${monthIndo} (${scopeInfo.label}) berhasil diunduh!`, 'success');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF('landscape', 'mm', 'a4');
+
+            drawOfficialPdfHeader(
+                docPdf,
+                `REKAP BULANAN: ${scopeInfo.label} • PERIODE BULAN: ${monthIndo.toUpperCase()} (${monthVal})`
+            );
+
+            docPdf.autoTable({
+                startY: 29,
+                head: [['No', 'Nama Pegawai & NIY', 'Unit Lembaga', 'Hadir', 'Tepat', 'Tol.', 'Telat', 'Izin/DL', `Rincian Tanggal Bulan ${monthIndo} (H/T/I/S/DL)`]],
+                body: rows.map(r => [
+                    r.no,
+                    `${r.name}\n(${r.category} • ${r.nip})`,
+                    r.unit,
+                    `${r.totalHadir} hr`,
+                    r.tepatWaktu,
+                    r.toleransi,
+                    r.terlambat,
+                    r.izin,
+                    r.tanggalDetail
+                ]),
+                styles: { fontSize: 7.5, cellPadding: 2 },
+                headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [240, 253, 244] },
+                columnStyles: {
+                    8: { cellWidth: 68 }
+                }
+            });
+
+            drawOfficialPdfSignature(docPdf);
+            docPdf.save(`Rekap_Bulanan_${scopeInfo.fileTag}_${monthVal}.pdf`);
+            showToast(`File PDF Resmi Rekap Bulan ${monthIndo} (${scopeInfo.label}) berhasil diunduh!`, 'success');
+        };
+
+        // =====================================================================
+        // HALAMAN TERPISAH: FORM PENGAJUAN IZIN / SAKIT / DINAS LUAR
+        // =====================================================================
+        function initSeparateIzinView() {
+            const unitSelect = document.getElementById('izin-unit-select');
+            if (unitSelect && selectedUnit) {
+                unitSelect.value = selectedUnit;
+            }
+            renderIzinPersonOptions();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.renderIzinPersonOptions = function () {
+            const unitSelect = document.getElementById('izin-unit-select');
+            const personSelect = document.getElementById('izin-person-select');
+            if (!unitSelect || !personSelect) return;
+
+            const chosenUnit = unitSelect.value;
+            const unitMembers = membersList
+                .filter(m => m.unit === chosenUnit)
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            if (unitMembers.length === 0) {
+                personSelect.innerHTML = `<option value="">-- Belum ada pegawai di unit ini --</option>`;
+            } else {
+                personSelect.innerHTML = unitMembers.map(m => `
+                    <option value="${m.id}" ${selectedPerson && String(selectedPerson.id) === String(m.id) ? 'selected' : ''}>
+                        ${m.name} (${m.category})
+                    </option>
+                `).join('');
+            }
+            onIzinPersonChange();
+        };
+
+        window.onIzinPersonChange = function () {
+            const personId = document.getElementById('izin-person-select')?.value;
+            const statusBox = document.getElementById('izin-today-status-box');
+            const btnSubmit = document.getElementById('btn-submit-leave');
+            const found = membersList.find(m => String(m.id) === String(personId));
+
+            if (!found) {
+                if (statusBox) statusBox.textContent = 'Silakan pilih nama pegawai terlebih dahulu.';
+                if (btnSubmit) btnSubmit.disabled = true;
+                return;
+            }
+
+            const { masuk, izin } = getTodayPersonRecords(found.id);
+            if (izin) {
+                statusBox.className = 'p-3 rounded-xl bg-indigo-100 border border-indigo-300 text-xs font-bold text-indigo-950';
+                statusBox.innerHTML = `Pegawai <strong>${found.name}</strong> sudah tercatat <strong>${izin.statusLabel}</strong> hari ini (${izin.timeStr} WIB).`;
+                if (btnSubmit) btnSubmit.disabled = true;
+            } else if (masuk) {
+                statusBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900';
+                statusBox.innerHTML = `Pegawai <strong>${found.name}</strong> sudah tercatat <strong>Absen Masuk</strong> pada pukul ${masuk.timeStr} WIB hari ini.`;
+                if (btnSubmit) btnSubmit.disabled = true;
+            } else {
+                statusBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-islamic-dark';
+                statusBox.innerHTML = `Siap mengajukan Izin / Sakit / Dinas Luar atas nama <strong>${found.name}</strong> (${found.unit}).`;
+                if (btnSubmit) btnSubmit.disabled = false;
+            }
         };
 
         window.handleLeavePhotoUpload = function (event) {
@@ -2966,7 +3315,19 @@ function deleteRowById(sheet, id) {
         };
 
         window.submitLeaveRequest = async function () {
-            if (!selectedPerson) return;
+            const personId = document.getElementById('izin-person-select')?.value;
+            const targetPerson = membersList.find(m => String(m.id) === String(personId));
+            if (!targetPerson) {
+                showToast('Silakan pilih nama Guru / Karyawan terlebih dahulu.', 'error');
+                return;
+            }
+
+            const { masuk, izin } = getTodayPersonRecords(targetPerson.id);
+            if (masuk || izin) {
+                showToast('Pegawai ini sudah tercatat hadir atau mengajukan izin hari ini.', 'warning');
+                return;
+            }
+
             const leaveType = document.getElementById('leave-type-select').value;
             const reason = document.getElementById('leave-reason-input').value.trim();
 
@@ -2995,12 +3356,12 @@ function deleteRowById(sheet, id) {
 
                 let rawDocPhoto = leavePhotoRawDataUrl;
                 if (!rawDocPhoto) {
-                    rawDocPhoto = createLeaveDocumentPlaceholder(selectedPerson, leaveLabel, dateFormatted, timeStr);
+                    rawDocPhoto = createLeaveDocumentPlaceholder(targetPerson, leaveLabel, dateFormatted, timeStr);
                 } else {
                     rawDocPhoto = await generateWatermarkedPhoto(
                         rawDocPhoto,
-                        selectedPerson,
-                        selectedUnit,
+                        targetPerson,
+                        targetPerson.unit,
                         dateFormatted,
                         timeStr,
                         leaveLabel,
@@ -3017,12 +3378,12 @@ function deleteRowById(sheet, id) {
                     dateFormatted,
                     timeStr,
                     type: 'IZIN',
-                    unit: selectedUnit,
-                    personId: selectedPerson.id,
-                    personName: selectedPerson.name,
-                    personNip: selectedPerson.nip,
-                    personCategory: selectedPerson.category,
-                    personJabatan: selectedPerson.jabatan,
+                    unit: targetPerson.unit,
+                    personId: targetPerson.id,
+                    personName: targetPerson.name,
+                    personNip: targetPerson.nip,
+                    personCategory: targetPerson.category,
+                    personJabatan: targetPerson.jabatan,
                     statusCode: 'IZIN',
                     statusLabel: leaveLabel,
                     statusDetail: `Pengajuan ${leaveLabel} Online`,
@@ -3049,7 +3410,13 @@ function deleteRowById(sheet, id) {
                     } catch (e) {}
                 }
 
-                closeLeaveModal();
+                leavePhotoRawDataUrl = null;
+                document.getElementById('leave-reason-input').value = '';
+                document.getElementById('leave-photo-preview')?.classList.add('hidden');
+                const fileInp = document.getElementById('leave-photo-input');
+                if (fileInp) fileInp.value = '';
+
+                onIzinPersonChange();
                 updateSelectedPersonTodayStatus();
                 renderPersonList();
                 renderPublicHistory();
@@ -3059,9 +3426,9 @@ function deleteRowById(sheet, id) {
                     renderAdminBelumAbsen();
                     renderMonthlySummary();
                 }
-                showToast(`Pengajuan ${leaveLabel} berhasil dicatat ke sistem yayasan.`, 'success');
+                showToast(`Pengajuan ${leaveLabel} atas nama ${targetPerson.name} berhasil dicatat!`, 'success');
             } finally {
-                if (btnSubmit) btnSubmit.disabled = false;
+                onIzinPersonChange();
             }
         };
 
@@ -3281,139 +3648,6 @@ function deleteRowById(sheet, id) {
             if (window.lucide) lucide.createIcons();
         };
 
-        // =====================================================================
-        // FITUR BARU: REKAPITULASI BULANAN PER PEGAWAI
-        // =====================================================================
-        function buildMonthlySummaryRows() {
-            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
-            const unitFilter = document.getElementById('admin-monthly-unit')?.value || 'ALL';
-
-            const filteredMembers = membersList
-                .filter(m => unitFilter === 'ALL' || m.unit === unitFilter)
-                .sort((a, b) => a.unit.localeCompare(b.unit) || a.name.localeCompare(b.name));
-
-            const monthRecords = attendanceRecords.filter(r => {
-                const dISO = normalizeDateISO(r.dateISO, r.timestamp);
-                return dISO && dISO.startsWith(monthVal);
-            });
-
-            return filteredMembers.map((m, idx) => {
-                const myRecs = monthRecords.filter(r => String(r.personId) === String(m.id));
-                const masukRecs = myRecs.filter(r => r.type === 'MASUK');
-                const tepatWaktu = masukRecs.filter(r => r.statusCode === 'TEPAT_WAKTU').length;
-                const toleransi = masukRecs.filter(r => r.statusCode === 'TOLERANSI').length;
-                const terlambat = masukRecs.filter(r => r.statusCode === 'TERLAMBAT').length;
-                const izin = myRecs.filter(r => r.type === 'IZIN').length;
-                const pulang = myRecs.filter(r => r.type === 'PULANG').length;
-
-                return {
-                    no: idx + 1,
-                    id: m.id,
-                    name: m.name,
-                    nip: m.nip || '-',
-                    category: m.category,
-                    unit: m.unit,
-                    totalHadir: masukRecs.length,
-                    tepatWaktu,
-                    toleransi,
-                    terlambat,
-                    izin,
-                    pulang
-                };
-            });
-        }
-
-        window.renderMonthlySummary = function () {
-            const tbody = document.getElementById('admin-monthly-tbody');
-            if (!tbody) return;
-            const rows = buildMonthlySummaryRows();
-
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">Belum ada data pegawai pada filter ini.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = rows.map(r => `
-                <tr class="hover:bg-emerald-50/40">
-                    <td class="p-3 font-bold text-slate-600">${r.no}</td>
-                    <td class="p-3">
-                        <div class="font-extrabold text-slate-800">${r.name}</div>
-                        <div class="text-[10px] text-slate-500">${r.category} • NIY: ${r.nip}</div>
-                    </td>
-                    <td class="p-3 font-semibold text-slate-700">${r.unit}</td>
-                    <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold">${r.totalHadir}</span></td>
-                    <td class="p-3 text-center font-bold text-emerald-700">${r.tepatWaktu}</td>
-                    <td class="p-3 text-center font-bold text-amber-700">${r.toleransi}</td>
-                    <td class="p-3 text-center font-bold text-rose-600">${r.terlambat}</td>
-                    <td class="p-3 text-center font-bold text-indigo-700">${r.izin}</td>
-                    <td class="p-3 text-center font-bold text-sky-700">${r.pulang}</td>
-                </tr>
-            `).join('');
-        };
-
-        window.exportMonthlyExcel = function () {
-            const rows = buildMonthlySummaryRows();
-            if (rows.length === 0) {
-                showToast('Tidak ada data untuk diunduh.', 'warning');
-                return;
-            }
-            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
-            const sheetData = rows.map(r => ({
-                'No': r.no,
-                'Nama Pegawai': r.name,
-                'Kategori': r.category,
-                'NIY/NIP': r.nip,
-                'Unit Lembaga': r.unit,
-                'Total Hadir (Hari)': r.totalHadir,
-                'Tepat Waktu': r.tepatWaktu,
-                'Dalam Toleransi': r.toleransi,
-                'Terlambat': r.terlambat,
-                'Izin / Sakit / DL': r.izin,
-                'Absen Pulang': r.pulang
-            }));
-            const ws = XLSX.utils.json_to_sheet(sheetData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Rekap Bulanan YPKB');
-            XLSX.writeFile(wb, `Rekap_Bulanan_Absensi_YPKB_${monthVal}.xlsx`);
-            showToast('File Excel Rekap Bulanan berhasil diunduh!', 'success');
-        };
-
-        window.exportMonthlyPDF = function () {
-            const rows = buildMonthlySummaryRows();
-            if (rows.length === 0) {
-                showToast('Tidak ada data untuk diunduh.', 'warning');
-                return;
-            }
-            const monthVal = document.getElementById('admin-monthly-month')?.value || formatMonthISO(new Date());
-            const { jsPDF } = window.jspdf;
-            const docPdf = new jsPDF('landscape', 'mm', 'a4');
-
-            drawOfficialPdfHeader(docPdf, `REKAPITULASI BULANAN PRESENSI GURU & KARYAWAN (PERIODE: ${monthVal})`);
-
-            docPdf.autoTable({
-                startY: 29,
-                head: [['No', 'Nama Pegawai & NIY', 'Unit Lembaga', 'Total Hadir', 'Tepat Waktu', 'Toleransi', 'Terlambat', 'Izin/Sakit/DL', 'Pulang']],
-                body: rows.map(r => [
-                    r.no,
-                    `${r.name}\n(${r.category} • ${r.nip})`,
-                    r.unit,
-                    `${r.totalHadir} hari`,
-                    r.tepatWaktu,
-                    r.toleransi,
-                    r.terlambat,
-                    r.izin,
-                    r.pulang
-                ]),
-                styles: { fontSize: 8, cellPadding: 2.5 },
-                headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255], fontStyle: 'bold' },
-                alternateRowStyles: { fillColor: [240, 253, 244] }
-            });
-
-            drawOfficialPdfSignature(docPdf);
-            docPdf.save(`Rekap_Bulanan_Absensi_YPKB_${monthVal}.pdf`);
-            showToast('File PDF Resmi Rekap Bulanan berhasil diunduh!', 'success');
-        };
-
         function getFilteredAdminRecords() {
             const dateVal = document.getElementById('admin-filter-date')?.value || '';
             const unitVal = document.getElementById('admin-filter-unit')?.value || 'ALL';
@@ -3492,9 +3726,24 @@ function deleteRowById(sheet, id) {
             if (!rec) return;
 
             adminEditNewPhotoRaw = null;
+            const normDate = normalizeDateISO(rec.dateISO, rec.timestamp);
+            const normTime = normalizeTimeStr(rec.timeStr, rec.timestamp);
+
             document.getElementById('edit-att-id').value = rec.id;
             document.getElementById('edit-att-photo-preview').src = rec.photo || '';
-            document.getElementById('edit-att-meta').textContent = `${rec.type} • ${rec.dateFormatted || normalizeDateISO(rec.dateISO, rec.timestamp)} • ${rec.timeStr} WIB`;
+            document.getElementById('edit-att-meta').textContent = `${rec.unit} • ${rec.personName}`;
+            document.getElementById('edit-att-date').value = normDate;
+            document.getElementById('edit-att-time').value = normTime;
+            document.getElementById('edit-att-type').value = rec.type || 'MASUK';
+
+            let statusKey = rec.statusCode || 'TEPAT_WAKTU';
+            if (rec.type === 'IZIN') {
+                const lbl = (rec.statusLabel || '').toLowerCase();
+                if (lbl.includes('sakit')) statusKey = 'SAKIT';
+                else if (lbl.includes('dinas')) statusKey = 'DINAS_LUAR';
+                else statusKey = 'IZIN';
+            }
+            document.getElementById('edit-att-status').value = statusKey;
             document.getElementById('edit-att-catatan').value = rec.catatan || '';
             const fileInput = document.getElementById('edit-att-photo-input');
             if (fileInput) fileInput.value = '';
@@ -3540,7 +3789,35 @@ function deleteRowById(sheet, id) {
             try {
                 const oldRec = attendanceRecords[idx];
                 const newPersonId = document.getElementById('edit-att-person-select').value;
+                const newDateISO = document.getElementById('edit-att-date').value || normalizeDateISO(oldRec.dateISO, oldRec.timestamp);
+                let newTimeStr = document.getElementById('edit-att-time').value || oldRec.timeStr;
+                if (newTimeStr && newTimeStr.length === 5) newTimeStr += ':00';
+
+                const newType = document.getElementById('edit-att-type').value || oldRec.type;
+                const newStatusKey = document.getElementById('edit-att-status').value;
                 const newCatatan = document.getElementById('edit-att-catatan').value.trim();
+
+                const statusMap = {
+                    'TEPAT_WAKTU': { code: 'TEPAT_WAKTU', label: 'Tepat Waktu', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+                    'TOLERANSI': { code: 'TOLERANSI', label: 'Tepat Waktu (Dalam Toleransi)', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+                    'TERLAMBAT': { code: 'TERLAMBAT', label: 'Terlambat (Melebihi Toleransi)', badge: 'bg-rose-100 text-rose-800 border-rose-200' },
+                    'IZIN': { code: 'IZIN', label: 'Izin', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+                    'SAKIT': { code: 'IZIN', label: 'Sakit', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+                    'DINAS_LUAR': { code: 'IZIN', label: 'Dinas Luar (DL)', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+                    'PULANG': { code: 'PULANG', label: 'Absen Pulang', badge: 'bg-sky-100 text-sky-800 border-sky-200' }
+                };
+                const mappedStatus = statusMap[newStatusKey] || {
+                    code: oldRec.statusCode,
+                    label: oldRec.statusLabel,
+                    badge: oldRec.badgeClass
+                };
+
+                const parsedDateObj = new Date(`${newDateISO}T${newTimeStr}`);
+                const newTimestamp = !isNaN(parsedDateObj.getTime()) ? parsedDateObj.getTime() : oldRec.timestamp;
+                const newDateFormatted = !isNaN(parsedDateObj.getTime())
+                    ? parsedDateObj.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })
+                    : oldRec.dateFormatted;
+
                 const chosenMember = membersList.find(m => String(m.id) === String(newPersonId)) || {
                     id: oldRec.personId,
                     unit: oldRec.unit,
@@ -3556,9 +3833,9 @@ function deleteRowById(sheet, id) {
                         adminEditNewPhotoRaw,
                         chosenMember,
                         chosenMember.unit,
-                        oldRec.dateFormatted || normalizeDateISO(oldRec.dateISO, oldRec.timestamp),
-                        oldRec.timeStr,
-                        oldRec.statusLabel,
+                        newDateFormatted,
+                        newTimeStr,
+                        mappedStatus.label,
                         { lat: Number(oldRec.lat || 0), lng: Number(oldRec.lng || 0) },
                         oldRec.distance || 0
                     );
@@ -3567,6 +3844,15 @@ function deleteRowById(sheet, id) {
 
                 const updatedRec = {
                     ...oldRec,
+                    timestamp: newTimestamp,
+                    dateISO: newDateISO,
+                    dateFormatted: newDateFormatted,
+                    timeStr: newTimeStr,
+                    type: newType,
+                    statusCode: mappedStatus.code,
+                    statusLabel: mappedStatus.label,
+                    statusDetail: 'Diperbarui oleh Admin Yayasan',
+                    badgeClass: mappedStatus.badge,
                     unit: chosenMember.unit,
                     personId: chosenMember.id,
                     personName: chosenMember.name,
@@ -3596,7 +3882,7 @@ function deleteRowById(sheet, id) {
                 renderAdminBelumAbsen();
                 renderMonthlySummary();
                 closeEditAttendanceModal();
-                showToast('Foto dan data absensi berhasil diperbarui oleh Admin!', 'success');
+                showToast('Daftar hadir dan bukti absensi berhasil diperbarui oleh Admin!', 'success');
             } finally {
                 if (btnSave) btnSave.disabled = false;
             }
